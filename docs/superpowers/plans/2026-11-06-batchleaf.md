@@ -1,0 +1,62 @@
+# Batchleaf Implementation Plan
+
+> **For agentic workers:** Use superpowers:executing-plans inline, with one fresh whole-project review at the end. The user has delegated routine decisions and authorized sequential GitHub pushes.
+
+**Goal:** A usable private daily kitchen workbench with durable stock and portion reconciliation.
+
+**Architecture:** A pure validated reducer produces complete kitchen states. A D1 compare-and-swap repository persists them under platform user identity. React renders the resulting state and submits explicit operations with revision and idempotency keys.
+
+**Tech Stack:** React 19, TypeScript, Vinext, Cloudflare D1, Zod, Node test runner, Sites hosting.
+
+**Spec:** docs/superpowers/specs/2026-11-06-batchleaf-design.md
+
+## Global Constraints
+
+- One private kitchen per signed-in user.
+- Whole grams, millilitres, or items; dates are explicit calendar dates.
+- No expired consumption or negative stock; close requires zero unaccounted portions.
+- Sample data is opt-in and visibly labeled.
+- Staged verified commits/pushes; no empty or backdated commits.
+
+## Review Focus
+
+- Multiple recipes competing for the same stock: combined demand must not double-count availability.
+- Expired stock and date rollovers: allocation excludes expired lots even when total stock appears adequate.
+- Stale writes, double submissions and lost responses: no repeated deductions.
+- Backup corruption or inconsistent references: reject before replacing durable data.
+- Sales after price edits and closed-day changes: retain snapshots, forbid closed-day mutations.
+
+## Milestones
+
+### 1. Evidence and design
+- [x] Research 10+ opportunities, competitors, and evidence boundaries.
+- [x] Record selected product, architecture and acceptance criteria.
+- [x] Initialize standalone GitHub repository and push this decision record.
+
+### 2. Domain engine
+**Files:** lib/model.ts, lib/engine.ts, lib/planning.ts, tests/engine.test.ts.
+**Interfaces:** `emptyKitchen()`, `applyOperation(state, operation)`, `planKitchen(state, date)`, validated `Kitchen` and `Operation` types.
+- [x] Write failing tests for FEFO, shortages, expiry, sale/waste reconciliation, close, retry and backup invariants. Run Node's TypeScript test runner and observe failure.
+- [x] Implement schemas and deterministic transitions; run the full domain suite to green.
+- [x] Commit and push engine milestone.
+
+### 3. Durable authenticated API
+**Files:** db/schema.ts, drizzle/*, lib/repository.ts, app/api/kitchen/route.ts, tests/repository.test.ts.
+**Interfaces:** `KitchenRepository.read(userId)`, `write(userId, expectedRevision, operation)`; GET/POST `/api/kitchen` returning `{state, revision}`.
+- [x] Write failing real-SQLite tests for persistence, isolation, CAS, duplicate requests and error rollback; test HTTP authorization separately.
+- [x] Add D1 adapter and server authorization, size limits and migration; generate/inspect SQL.
+- [x] Typecheck and pass connected tests; commit/push service milestone.
+
+### 4. Complete interface
+**Files:** app/page.tsx, app/components/*, app/globals.css, lib/demo.ts, public/favicon.svg.
+**Interfaces:** consumes API snapshots and operation schema; no duplicate client-side stock mutation logic.
+- [x] Implement Today, Stockroom, Recipes, Activity, Settings with receipt/prep/sale/waste/close flows, sample banner, backup/restore, CSV and print.
+- [x] Compile, migrate local D1, launch, inspect desktop and mobile, exercise the core workflow and fix observed defects.
+- [x] Commit and push interface milestone.
+
+### 5. Verification and delivery
+**Files:** tests/*, README.md, docs/verification.md, .github/workflows/checks.yml.
+- [x] Complete security, malformed-input, persistence and recovery tests.
+- [x] Fresh whole-project review, resolve important findings and rerun relevant checks.
+- [x] Build deployable package, publish private Site and verify deployment result; disclose hosted workflow limits.
+- [x] Record real evidence, startup and future priorities; commit/push final milestone and verify remote SHA.
