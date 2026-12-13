@@ -6,4 +6,4 @@ Adapted from [Shelfday](https://github.com/ZephyrusZorro/shelfday/tree/28fa5b1c8
 
 ## Import status
 
-Core modules are being imported. The interface and launch instructions follow in the next stages.
+The application source is available. Tests and the full setup guide follow in the final stage.
