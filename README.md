@@ -1,8 +1,10 @@
 # Batchleaf
 
+**Maintained by [Mohammed Kashimji](https://github.com/mohammedkashimji1)**
+
 Track kitchen inventory, plan prep and reconcile sales and waste.
 
-> Adapted from [Shelfday](https://github.com/ZephyrusZorro/shelfday/tree/28fa5b1c84c31383226136b0deedb5c3d98e53d6) by ZephyrusZorro. This edition is maintained by [Mohammed Kashimji](https://github.com/mohammedkashimji1). See [source and changes](NOTICE.md).
+> Adapted from [Shelfday](https://github.com/ZephyrusZorro/shelfday/tree/28fa5b1c84c31383226136b0deedb5c3d98e53d6) by ZephyrusZorro. See [source and changes](NOTICE.md).
 
 New backups use the Batchleaf label. Version 1 Shelfday backups can still be imported. Configure your own hosting project before deploying.
 
