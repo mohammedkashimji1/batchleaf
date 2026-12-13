@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowUpRight, ArrowDownToLine, Plus, Printer, Check, Clock3, PackageOpen, Sprout, ChevronRight, Coffee, UtensilsCrossed, BookOpen, Search, FileUp, ShieldCheck, CircleCheck } from 'lucide-react';
+import { menuForecast } from '../../lib/forecast';
 import { planKitchen } from '../../lib/planning';
 import { backupText, parseBackup } from '../../lib/export';
 import type { ViewProps } from './types';
@@ -18,6 +19,7 @@ export function Today({ state, date, open, busy }: ViewProps) {
   return <>
     <div className="day-strip"><span><span className={`status-dot ${closed ? 'closed' : ''}`} /><strong>{closed ? 'Day closed' : 'Kitchen open'}</strong><span className="muted">{new Date(`${date}T12:00:00`).toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })}</span></span><span className="muted fine">RECEIVE <ChevronRight size={12} /> PREP <ChevronRight size={12} /> SELL & RECORD <ChevronRight size={12} /> CLOSE</span></div>
     <div className="metrics"><div><span>Portions prepared <UtensilsCrossed size={16} /></span><strong>{count(prepared)}<small>portions</small></strong><p>Made in your kitchen today</p></div><div><span>Portions sold <ArrowUpRight size={16} /></span><strong>{count(sold)}<small>portions</small></strong><p>{money(items.reduce((s, i) => s + i.sold * i.priceCents, 0), state.currency)} in recorded sales</p></div><div><span>Still to account for <Clock3 size={16} /></span><strong>{count(remaining)}<small>portions</small></strong><p>{remaining ? 'Record sales or waste before closing' : 'Everything is accounted for'}</p></div><div className="waste-metric"><span>Recorded waste <Sprout size={16} /></span><strong>{money(wasteCost, state.currency)}</strong><p>Ingredient cost, including raw stock</p></div></div>
+    {state.recipes.length > 0 && <DemandPanel key={date} state={state} date={date} />}
     <div className="dashboard-grid"><section className="panel prep-panel"><div className="panel-heading"><div><span className="eyebrow">PRODUCTION / LIVE</span><h2>Prep schedule<span className="count-pill">{plan.recipes.length}</span></h2></div><button className="icon-button" aria-label="Print prep sheet" onClick={() => window.print()}><Printer size={18} /></button></div>
       <div className="prep-table-head"><span>ON THE MENU</span><span>PREP PROGRESS</span><span>NEXT STEP</span></div>
       {!plan.recipes.length ? <div className="empty-state"><BookOpen size={30} /><h3>Build your production menu.</h3><p>Add ingredients, then a recipe to see what you can prepare.</p><button className="text-button" disabled={!state.ingredients.length || busy} onClick={() => open({ type: 'recipe' })}>Create a recipe <ArrowUpRight size={15} /></button></div> : plan.recipes.map((recipe, index) => {
@@ -60,4 +62,24 @@ export function KitchenSettings({ state, date, open, busy, run }: ViewProps & { 
     <section className="panel settings-panel"><span className="eyebrow">YOUR RECORDS, WITH YOU</span><h2>Backup & restore</h2><p>Keep a complete copy of ingredients, batches, recipes, daily totals and the activity log.</p><button className="button" onClick={() => download(backupText(state), `batchleaf-backup-${date}.json`)}><ArrowDownToLine size={17} />Download kitchen backup</button><label className="file-upload"><FileUp size={18} /><span>Choose a Batchleaf backup to restore</span><input type="file" accept=".json,application/json" disabled={busy} onChange={async e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setFileError(''); try { if (file.size > 1_800_000) throw new Error('Backup must be smaller than 1.8 MB.'); const backup = parseBackup(await file.text()); open({ type: 'restore', backup }); } catch (e) { setFileError(e instanceof Error ? e.message : 'Could not read this backup.'); } }} /></label>{fileError && <p className="form-error" role="alert">{fileError}</p>}<p className="fine muted">Restoring replaces this kitchen after confirmation. Export your current records first.</p></section>
     <section className="panel settings-panel privacy-note"><ShieldCheck size={26} /><h2>A private, practical workspace.</h2><p>Your records belong to the signed-in user. Other staff accounts do not share this kitchen. There are no automatic POS imports or food-safety checks.</p><p>Use-by dates come from your labels and procedures. Batchleaf excludes expired batches from prep, but cannot verify storage conditions or ingredient safety.</p></section>
     <section className="panel settings-panel"><span className="eyebrow">A CLEAN SLATE</span><h2>Start a new kitchen</h2><p>Export a backup before clearing your kitchen. This removes its active stock, recipes and history.</p><button className="button danger-outline" onClick={() => open({ type: 'reset' })} disabled={busy}>Clear kitchen & start again</button>{!state.ingredients.length && <button className="text-button" onClick={() => open({ type: 'sample' })} disabled={busy}>Try the sample kitchen <ArrowUpRight size={15} /></button>}</section></div>;
+}
+
+function DemandPanel({ state, date }: Pick<ViewProps, 'state' | 'date'>) {
+  const [visible, setVisible] = useState(false);
+  return <details className="panel demand-panel" onToggle={e => setVisible(e.currentTarget.open)}>
+    <summary>Demand forecast · {date}</summary>
+    {visible && <>
+      <p>Estimated portions sold, compared with each recipe’s daily target. Your prep plan stays unchanged.</p>
+      <div className="demand-list">
+        {menuForecast(state, date).map(r => <div key={r.id}>
+          <strong>{r.name}</strong>
+          <span>{r.model ? r.n + ' closed days' : 'Using target · ' + r.n + '/5 days'}</span>
+          <b>{r.units} portions</b>
+          <span>{!r.model ? 'Needs history' : r.units === r.target ? 'On target' :
+            (r.units > r.target ? '+' : '−') + Math.abs(r.units - r.target) + ' vs target'}</span>
+        </div>)}
+      </div>
+      <p>Local regression uses up to 12 weeks of recorded sales, recent trends and weekday patterns. Stockouts can hide unmet demand.</p>
+    </>}
+  </details>;
 }

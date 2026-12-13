@@ -6,6 +6,10 @@ Track kitchen inventory, plan prep and reconcile sales and waste.
 
 > Adapted from [Shelfday](https://github.com/ZephyrusZorro/shelfday/tree/28fa5b1c84c31383226136b0deedb5c3d98e53d6) by ZephyrusZorro. See [source and changes](NOTICE.md).
 
+## Forecast kitchen demand
+
+Open **Today → Demand forecast** and select the date you want to plan for. The estimate uses a local regression on closed sales from the previous 84 days. It models the trend and adjusts for the weekday. With fewer than five recorded days for a recipe, the display uses its target. Stockouts may understate demand. Forecasts never change the prep schedule or inventory.
+
 New backups use the Batchleaf label. Version 1 Shelfday backups can still be imported. Configure your own hosting project before deploying.
 
 A daily prep, perishable-stock and closing workbench for independent cafés and takeaway kitchens.
