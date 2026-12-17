@@ -1,5 +1,9 @@
 # Batchleaf
 
+[**Open the live demo ↗**](https://mohammedkashimji1.github.io/projects/batchleaf/) · [All project demos](https://mohammedkashimji1.github.io/projects/)
+
+Try a café shift with fictional stock. Prepare dishes, record sales, restock shortages and export a shift report. The demo keeps changes in the current tab.
+
 **Maintained by [Mohammed Kashimji](https://github.com/mohammedkashimji1)**
 
 Track kitchen inventory, plan prep and reconcile sales and waste.
